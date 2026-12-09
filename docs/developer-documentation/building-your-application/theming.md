@@ -22,7 +22,7 @@ Copy the `themes/` directory from the [RADFish template](https://github.com/nmfs
 ```
 your-project/
 ├── themes/
-│   └── noaa-theme/
+│   └── noaa-fisheries-theme/
 │       ├── assets/
 │       │   ├── logo.png
 │       │   ├── favicon.ico
@@ -47,7 +47,7 @@ export default defineConfig(() => {
     plugins: [
       react(),
       radFishThemePlugin({
-        theme: "noaa-theme",
+        theme: "noaa-fisheries-theme",
         name: "My App Name",
         shortName: "MyApp",
         description: "App description for PWA",
@@ -57,6 +57,13 @@ export default defineConfig(() => {
   };
 });
 ```
+
+The `theme` value must match a folder name in `themes/`. If it doesn't, the build still succeeds but skips the theme; look for `Theme "..." not found` in the build output.
+
+:::note Older projects
+- **Build fails with `ESM file cannot be loaded by require`:** your `package.json` doesn't have `"type": "module"`. Rename `vite.config.js` to `vite.config.mjs`.
+- **Two web app manifests:** the theme plugin generates `manifest.json`. If your `VitePWA` config defines its own `manifest: { ... }`, replace it with `manifest: false`, and change the manifest link in `index.html` to `<link rel="manifest" href="/manifest.json" />`. Otherwise the theme's app name, icons, and colors are ignored.
+:::
 
 ### 4. Remove old USWDS CSS imports (older `@nmfs-radfish` projects only)
 
@@ -91,8 +98,8 @@ Theme customization is split across two files:
 
 | File | Purpose |
 |------|---------|
-| `themes/noaa-theme/styles/uswds-config.scss` | USWDS token variable overrides (colors, spacing) |
-| `themes/noaa-theme/styles/theme.scss` | CSS custom properties and component overrides |
+| `themes/noaa-fisheries-theme/styles/uswds-config.scss` | USWDS token variable overrides (colors, spacing) |
+| `themes/noaa-fisheries-theme/styles/theme.scss` | CSS custom properties and component overrides |
 
 After editing either file, save it. The dev server detects changes and automatically recompiles.
 
@@ -110,7 +117,7 @@ The RADFish theme plugin (`vite-plugin-radfish-theme`) runs at build time and du
 ### Directory Structure
 
 ```
-themes/noaa-theme/
+themes/noaa-fisheries-theme/
 ├── assets/                    # Icons and logos
 │   ├── logo.png              # Header logo
 │   ├── favicon.ico           # Browser favicon
@@ -119,7 +126,7 @@ themes/noaa-theme/
     ├── uswds-config.scss     # USWDS token variable overrides
     └── theme.scss            # CSS custom properties + component overrides
 
-node_modules/.cache/radfish-theme/noaa-theme/   # Auto-generated (don't edit)
+node_modules/.cache/radfish-theme/noaa-fisheries-theme/   # Auto-generated (don't edit)
 ├── _uswds-entry.scss         # Generated USWDS config
 ├── uswds-precompiled.css     # Compiled USWDS styles
 ├── theme.css                 # Compiled theme overrides
@@ -134,12 +141,16 @@ Styles are loaded in this order, ensuring correct CSS cascade:
 2. **`theme.css`** -- Your CSS custom properties and component overrides from `theme.scss`
 3. **`src/styles/style.css`** -- Your application-specific page and layout styles
 
+:::warning Plugin version 0.1.2 and earlier
+In production builds, these versions load the theme CSS *after* your app CSS, so USWDS and theme rules override your own styles of equal specificity. This doesn't show up with `npm start`, only after `npm run build`. Upgrade `@nmfs-ocio/vite-plugin-radfish-theme` to get the correct order.
+:::
+
 ## USWDS Token Variables
 
 In `uswds-config.scss`, define SCSS variables that configure the USWDS design system. These variables use the USWDS naming convention (`$theme-color-*`) and are passed to USWDS via `@use "uswds-core"`. They don't produce CSS output directly -- they configure the design system's color palette.
 
 ```scss
-// themes/noaa-theme/styles/uswds-config.scss
+// themes/noaa-fisheries-theme/styles/uswds-config.scss
 
 // Primary colors
 $theme-color-primary: #0055a4;
@@ -182,7 +193,7 @@ See [USWDS Color Theme Tokens](https://designsystem.digital.gov/design-tokens/co
 In `theme.scss`, add a `:root` block with CSS custom properties for agency-specific colors that go beyond what USWDS provides:
 
 ```scss
-// themes/noaa-theme/styles/theme.scss
+// themes/noaa-fisheries-theme/styles/theme.scss
 
 :root {
   // Brand colors
@@ -232,7 +243,7 @@ Every USWDS token you define in `uswds-config.scss` gets a corresponding `--radf
 In the component overrides section of `theme.scss`, add custom CSS to override USWDS and RADFish component styles. You can reference both your custom properties and the auto-generated `--radfish-color-*` variables:
 
 ```scss
-// themes/noaa-theme/styles/theme.scss
+// themes/noaa-fisheries-theme/styles/theme.scss
 
 /* Header background */
 header.usa-header {
@@ -271,7 +282,7 @@ For page-level and layout styles that are specific to your application (not them
 src/styles/style.css
 ```
 
-This file is loaded after theme styles, so you can override anything:
+This file is loaded after theme styles, so you can override anything (see the [CSS Load Order](#css-load-order) note for plugin version 0.1.2 and earlier):
 
 ```css
 /* src/styles/style.css */
@@ -303,7 +314,7 @@ In `vite.config.js`, configure the app name and description via the plugin optio
 import { radFishThemePlugin } from "@nmfs-ocio/vite-plugin-radfish-theme";
 
 radFishThemePlugin({
-  theme: "noaa-theme",
+  theme: "noaa-fisheries-theme",
   name: "My App Name",
   shortName: "MyApp",
   description: "App description for PWA",
@@ -339,7 +350,7 @@ Example usage in a component:
 
 ## Changing Assets
 
-Replace files in `themes/noaa-theme/assets/` to customize branding. Keep the same filenames:
+Replace files in `themes/noaa-fisheries-theme/assets/` to customize branding. Keep the same filenames:
 
 | File | Purpose | Recommended Size |
 |------|---------|------------------|
@@ -347,7 +358,7 @@ Replace files in `themes/noaa-theme/assets/` to customize branding. Keep the sam
 | `favicon.ico` | Browser tab icon | 64x64, 32x32, 16x16 |
 | `icon-512.png` | PWA icon/splash | 512x512 |
 
-In development, assets are served from the theme directory. On build, they are copied to `dist/icons/`.
+In development, assets are served from the theme directory. On build, they are copied to `dist/icons/` (see [Hosts that only serve `assets/`](#hosts-that-only-serve-assets) if your host only serves files from `assets/`).
 
 ## Creating a New Theme
 
@@ -363,8 +374,8 @@ In development, assets are served from the theme directory. On build, they are c
 3. Copy and customize the theme files:
 
    ```bash
-   cp themes/noaa-theme/styles/uswds-config.scss themes/my-agency/styles/
-   cp themes/noaa-theme/styles/theme.scss themes/my-agency/styles/
+   cp themes/noaa-fisheries-theme/styles/uswds-config.scss themes/my-agency/styles/
+   cp themes/noaa-fisheries-theme/styles/theme.scss themes/my-agency/styles/
    ```
 
 4. Edit `themes/my-agency/styles/uswds-config.scss` with your agency's USWDS color tokens.
@@ -382,6 +393,42 @@ In development, assets are served from the theme directory. On build, they are c
 
 7. Restart the dev server.
 
+## Deploying
+
+When you run `npm run build`, Vite puts your app's JavaScript and CSS bundles in `dist/assets/`. The theme plugin copies its files to the **root** of `dist/`:
+
+```
+dist/
+├── assets/            # Vite's JS/CSS bundles
+├── radfish-theme/     # uswds-precompiled.css, theme.css
+├── uswds-img/         # USWDS images referenced by the CSS
+├── uswds-fonts/       # USWDS fonts referenced by the CSS
+├── icons/             # Favicon, logo, PWA icons (merged with public/icons/)
+├── index.html
+├── manifest.json
+└── service-worker.js
+```
+
+Most hosts serve everything in `dist/`, so no extra setup is needed.
+
+### Hosts that only serve `assets/`
+
+Some hosting environments are configured by their administrators to only serve files from `<base>/assets/`, plus `index.html` and a few files at the base path. On those hosts, everything else is blocked: requests return a 404, or return `index.html` instead of the file. An app that deployed fine before can break after you add the theme plugin, because its CSS used to be bundled into `assets/`.
+
+What breaks:
+
+- **Theme styles:** USWDS and theme CSS don't load, so the app is unstyled. USWDS fonts and images are missing too.
+- **Icons and logo:** the favicon, PWA icons, and the header logo (`RADFISH_LOGO`) don't load.
+- **Other files in `public/`:** anything Vite copies to the root of `dist/`, such as `mockServiceWorker.js` or `robots.txt`.
+- **Offline support:** a service worker won't install if any file it precaches can't be downloaded. This fails silently: the app still runs, but doesn't work offline.
+
+To check, open your deployed app, go to the **Network** tab in DevTools, and reload. If requests for `radfish-theme/*.css` fail or come back as `text/html`, while files under `assets/` load normally, your host is affected.
+
+To fix it, either:
+
+- **Ask your host's administrator to allow these paths** in addition to `assets/`: `radfish-theme/`, `uswds-img/`, `uswds-fonts/`, `icons/`, and any other files your app serves from the base path. This needs no code changes.
+- **Move the files into `assets/` at build time.** Add a small Vite plugin that runs after the theme plugin, moves those folders into `dist/assets/`, and updates every reference to them: the `<link>` tags in `index.html`, the font and image `url()`s in the theme CSS, the icon paths in `manifest.json`, and the logo and favicon paths baked into your JavaScript. Then make sure your service worker is generated *after* the move, and that its precache list (in your `VitePWA` config) only includes files the host serves. Put any `public/` files that need to be served in `public/assets/` instead.
+
 ## Troubleshooting
 
 ### Theme colors not applying?
@@ -389,6 +436,11 @@ In development, assets are served from the theme directory. On build, they are c
 - **Check for old USWDS CSS imports.** This is the most common issue. Remove any direct imports of USWDS CSS (e.g. `@import "@trussworks/react-uswds/lib/uswds.css"`) from your stylesheets. The theme plugin handles USWDS compilation and injection.
 - **Check that the plugin is in vite.config.js.** The plugin must be imported and added to the `plugins` array.
 - Inspect element in DevTools to see which stylesheet is setting the color.
+
+### Styles work locally but not after deploying?
+
+- **Unstyled after deploying:** check the **Network** tab in DevTools for failed requests to `radfish-theme/*.css`. Your host may only serve files from `assets/`. See [Hosts that only serve `assets/`](#hosts-that-only-serve-assets).
+- **Your own styles are overridden after deploying:** in plugin version 0.1.2 and earlier, production builds load the theme CSS after your app CSS. See [CSS Load Order](#css-load-order).
 
 ### Changes not appearing?
 
