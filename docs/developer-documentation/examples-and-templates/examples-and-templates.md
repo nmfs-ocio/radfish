@@ -17,17 +17,11 @@ The source code for each example is in the open source repo for [radfish-monorep
 ### List of Examples
 Here's a list of pre-built examples that you can use as a starting point for your application. These examples are scoped to one core feature.
 
-1. [Computed Form Fields](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/computed-form-fields/README.md)
-2. [Conditional Form Fields](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/conditional-form-fields/README.md)
-3. [Field Validators](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/field-validators/README.md)
-4. [Form Structure](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/form-structure/README.md)
-5. [Mock API](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/mock-api/README.md)
-6. [Multistep Form](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/multistep-form/README.md)
-7. [Network Status](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/network-status/README.md)
-8. [On Device Storage](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/on-device-storage/README.md)
-9. [Persisted Form](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/persisted-form/README.md)
-10. [Server Sync](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/server-sync/README.md)
-11. [Simple Table](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/simple-table/README.md)
+1. [React Query](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/react-query/README.md): fetching and caching data with TanStack Query, shown in a RADFish table
+2. [Server Sync](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/server-sync/README.md): pulling data from a server into IndexedDB so it's available offline
+3. [Simple Table](https://github.com/nmfs-ocio/radfish-monorepo/blob/main/examples/simple-table/README.md): the RADFish table with sorting, pagination, custom cells and row clicks
+
+Looking for forms, validation, on-device storage or offline status? The [RADFish tutorial](../../tutorial/introduction.mdx) builds an app with these step by step.
 
 ## Templates
 
