@@ -29,9 +29,7 @@ Our approach to managing form state is simple yet effective. Each form should ma
 
 One downside of this approach is that each form has it's own state management. This can lead to less DRY code. This is an acceptable tradeoff in most cases, however. If you notice that certain patterns should be shared among different components, you will either need to pass these state values as props to child components, or wrap the related components in a `ContextProvider` and expose them via the `useContext` hook. See more about how to use React Context [here](https://react.dev/reference/react/useContext).
 
-For an example on best practices for implementing this type of form state management, you can run an example implementation with the RADFish CLI:
-
-`npx @nmfs-ocio/create-radfish-app my-app --example computed-form-fields`
+For a step-by-step walkthrough of this type of form state management, see [Lesson 2: Start Trip Form Inputs](../../../tutorial/lesson-2.mdx) in the RADFish tutorial.
 
 Here is a simplified code snippet on how to set this form state management up in a React component:
 
@@ -48,8 +46,8 @@ const SimplifiedForm = () => {
     <Form onSubmit={handleSubmit}>
       <Label htmlFor="fullName">Full Name</Label>
       <TextInput
-        id={fullName}
-        name={fullName}
+        id="fullName"
+        name="fullName"
         type="text"
         placeholder="Full Name"
         value={formData["fullName"] || ""}

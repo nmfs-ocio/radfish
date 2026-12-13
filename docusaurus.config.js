@@ -24,10 +24,10 @@ const config = {
   organizationName: "nmfs-ocio", // Usually your GitHub org/user name.
   projectName: "radfish", // Usually your repo name.
 
-  onBrokenLinks: "warn",
+  onBrokenLinks: "throw",
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: "warn",
+      onBrokenMarkdownLinks: "throw",
     },
   },
 
