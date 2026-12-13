@@ -141,10 +141,6 @@ Styles are loaded in this order, ensuring correct CSS cascade:
 2. **`theme.css`** -- Your CSS custom properties and component overrides from `theme.scss`
 3. **`src/styles/style.css`** -- Your application-specific page and layout styles
 
-:::warning Plugin version 0.1.2 and earlier
-In production builds, these versions load the theme CSS *after* your app CSS, so USWDS and theme rules override your own styles of equal specificity. This doesn't show up with `npm start`, only after `npm run build`. Upgrade `@nmfs-ocio/vite-plugin-radfish-theme` to get the correct order.
-:::
-
 ## USWDS Token Variables
 
 In `uswds-config.scss`, define SCSS variables that configure the USWDS design system. These variables use the USWDS naming convention (`$theme-color-*`) and are passed to USWDS via `@use "uswds-core"`. They don't produce CSS output directly -- they configure the design system's color palette.
@@ -282,7 +278,7 @@ For page-level and layout styles that are specific to your application (not them
 src/styles/style.css
 ```
 
-This file is loaded after theme styles, so you can override anything (see the [CSS Load Order](#css-load-order) note for plugin version 0.1.2 and earlier):
+This file is loaded after theme styles, so you can override anything:
 
 ```css
 /* src/styles/style.css */
@@ -411,6 +407,11 @@ dist/
 
 Most hosts serve everything in `dist/`, so no extra setup is needed.
 
+:::tip Test like production
+- **Set up your dev environment the same way as production:** same hosting setup, path rules, and base path. Then hosting problems show up in dev, not after you release.
+- **Check the production build locally before deploying.** `npm start` serves files differently from a production build, so some problems only appear after `npm run build`. Run `npm run build` and then `npm run serve` to preview it. This won't catch host path rules (it serves every file), which is why your dev environment should match production.
+:::
+
 ### Hosts that only serve `assets/`
 
 Some hosting environments are configured by their administrators to only serve files from `<base>/assets/`, plus `index.html` and a few files at the base path. On those hosts, everything else is blocked: requests return a 404, or return `index.html` instead of the file. An app that deployed fine before can break after you add the theme plugin, because its CSS used to be bundled into `assets/`.
@@ -427,7 +428,7 @@ To check, open your deployed app, go to the **Network** tab in DevTools, and rel
 To fix it, either:
 
 - **Ask your host's administrator to allow these paths** in addition to `assets/`: `radfish-theme/`, `uswds-img/`, `uswds-fonts/`, `icons/`, and any other files your app serves from the base path. This needs no code changes.
-- **Move the files into `assets/` at build time.** Add a small Vite plugin that runs after the theme plugin, moves those folders into `dist/assets/`, and updates every reference to them: the `<link>` tags in `index.html`, the font and image `url()`s in the theme CSS, the icon paths in `manifest.json`, and the logo and favicon paths baked into your JavaScript. Then make sure your service worker is generated *after* the move, and that its precache list (in your `VitePWA` config) only includes files the host serves. Put any `public/` files that need to be served in `public/assets/` instead.
+- **Move the files into `assets/` at build time.** In your `vite.config.js`, add a small Vite plugin that runs after the theme plugin, moves those folders into `dist/assets/`, and updates every reference to them: the `<link>` tags in `index.html`, the font and image `url()`s in the theme CSS, the icon paths in `manifest.json`, and the logo and favicon paths baked into your JavaScript. Then make sure your service worker is generated *after* the move, and that its precache list (in the `VitePWA` options in the same file) only includes files the host serves. Put any `public/` files that need to be served in `public/assets/` instead.
 
 ## Troubleshooting
 
@@ -439,8 +440,7 @@ To fix it, either:
 
 ### Styles work locally but not after deploying?
 
-- **Unstyled after deploying:** check the **Network** tab in DevTools for failed requests to `radfish-theme/*.css`. Your host may only serve files from `assets/`. See [Hosts that only serve `assets/`](#hosts-that-only-serve-assets).
-- **Your own styles are overridden after deploying:** in plugin version 0.1.2 and earlier, production builds load the theme CSS after your app CSS. See [CSS Load Order](#css-load-order).
+If the app looks right with `npm start` but is unstyled once deployed, check the **Network** tab in DevTools for failed requests to `radfish-theme/*.css`. Your host may only serve files from `assets/`. See [Hosts that only serve `assets/`](#hosts-that-only-serve-assets).
 
 ### Changes not appearing?
 
